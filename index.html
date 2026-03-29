@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EB-1A Appeal Eligibility Checker | Was Your Denial Unlawful?</title>
+    <meta name="description" content="Check if your EB-1A denial may qualify for appeal based on the landmark Mukherji v. Miller ruling (Jan 2026).">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .badge {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff, #94bbe9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #94bbe9;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .ruling-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .ruling-box h3 {
+            color: #e94560;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .ruling-box p {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+        
+        .checker-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 35px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .question {
+            margin-bottom: 25px;
+        }
+        
+        .question label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #e8e8e8;
+        }
+        
+        .question select, .question input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .question select:focus, .question input:focus {
+            outline: none;
+            border-color: #e94560;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .question select option {
+            background: #16213e;
+            color: #fff;
+        }
+        
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .criteria-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .criteria-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .criteria-item input[type="checkbox"] {
+            width: auto;
+            accent-color: #e94560;
+        }
+        
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        
+        .results.eligible {
+            background: linear-gradient(135deg, rgba(46, 213, 115, 0.2), rgba(46, 213, 115, 0.05));
+            border: 2px solid #2ed573;
+        }
+        
+        .results.maybe {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 193, 7, 0.05));
+            border: 2px solid #ffc107;
+        }
+        
+        .results.unlikely {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(233, 69, 96, 0.05));
+            border: 2px solid #e94560;
+        }
+        
+        .result-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .result-text {
+            color: #b0b0b0;
+            margin-bottom: 20px;
+        }
+        
+        .next-steps {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        
+        .next-steps h4 {
+            margin-bottom: 10px;
+            color: #94bbe9;
+        }
+        
+        .next-steps ul {
+            list-style: none;
+        }
+        
+        .next-steps li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 0.9rem;
+        }
+        
+        .next-steps li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #e94560;
+        }
+        
+        .email-capture {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+        
+        .email-capture h4 {
+            margin-bottom: 15px;
+        }
+        
+        .email-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .email-row input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+        
+        .email-row button {
+            width: auto;
+            padding: 12px 25px;
+            margin-top: 0;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: #e94560;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .criteria-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .email-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">⚖️ Based on Mukherji v. Miller (Jan 2026)</div>
+            <h1>EB-1A Appeal Eligibility Checker</h1>
+            <p class="subtitle">A federal court ruled USCIS's denial framework was never lawfully adopted. Check if your case qualifies.</p>
+        </header>
+        
+        <div class="ruling-box">
+            <h3>📋 What the Court Found</h3>
+            <p>On January 28, 2026, the U.S. District Court (Nebraska) ruled that USCIS's "final merits determination" — the second step used to deny EB-1A cases since 2010 — violated the Administrative Procedure Act and was never properly enacted through rulemaking.</p>
+        </div>
+        
+        <div class="checker-card">
+            <div class="question">
+                <label>When was your EB-1A denied?</label>
+                <select id="denialYear">
+                    <option value="">Select year...</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                    <option value="2021">2021</option>
+                    <option value="2020">2020</option>
+                    <option value="2019">2019</option>
+                    <option value="2018">2018</option>
+                    <option value="2017">2017</option>
+                    <option value="2016">2016</option>
+                    <option value="2015">2015</option>
+                    <option value="2014">2014</option>
+                    <option value="2013">2013</option>
+                    <option value="2012">2012</option>
+                    <option value="2011">2011</option>
+                    <option value="2010">2010</option>
+                    <option value="before">Before 2010</option>
+                </select>
+            </div>
+            
+            <div class="question">
+                <label>Which criteria did USCIS confirm you met? (Select all that apply)</label>
+                <div class="criteria-grid">
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="awards"> Awards/prizes
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="membership"> Exclusive memberships
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="media"> Published media
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="judging"> Judging work
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="contributions"> Original contributions
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="authorship"> Scholarly articles
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="exhibitions"> Exhibitions
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="leading"> Leading role
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="salary"> High salary
+                    </label>
+                    <label class="criteria-item">
+                        <input type="checkbox" class="criteria" value="commercial"> Commercial success
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label>What was the primary reason for denial?</label>
+                <select id="denialReason">
+                    <option value="">Select reason...</option>
+                    <option value="final-merits">Failed "final merits determination" (met criteria but denied anyway)</option>
+                    <option value="not-enough-criteria">Did not meet 3+ criteria</option>
+                    <option value="evidence-quality">Evidence quality insufficient</option>
+                    <option value="sustained-acclaim">Lack of "sustained national/international acclaim"</option>
+                    <option value="other">Other/Not sure</option>
+                </select>
+            </div>
+            
+            <button onclick="checkEligibility()">Check My Eligibility</button>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="result-icon" id="resultIcon"></div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-text" id="resultText"></div>
+            <div class="next-steps" id="nextSteps"></div>
+            
+            <div class="email-capture" id="emailCapture">
+                <h4>📧 Get Our Free Appeal Strategy Guide</h4>
+                <div class="email-row">
+                    <input type="email" id="email" placeholder="your@email.com">
+                    <button onclick="captureEmail()">Send Guide</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>This tool provides general information only, not legal advice.</p>
+            <p>Built by <a href="https://opensphere.ai">OpenSphere.ai</a> — AI-Powered Immigration Guidance</p>
+        </footer>
+    </div>
+    
+    <script>
+        function checkEligibility() {
+            const year = document.getElementById('denialYear').value;
+            const reason = document.getElementById('denialReason').value;
+            const criteria = document.querySelectorAll('.criteria:checked').length;
+            
+            if (!year || !reason) {
+                alert('Please answer all questions');
+                return;
+            }
+            
+            const results = document.getElementById('results');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const text = document.getElementById('resultText');
+            const steps = document.getElementById('nextSteps');
+            const emailCapture = document.getElementById('emailCapture');
+            
+            results.style.display = 'block';
+            emailCapture.style.display = 'block';
+            
+            // Strong case: Denied 2010+ at final merits with 3+ criteria
+            if (year !== 'before' && parseInt(year) >= 2010 && reason === 'final-merits' && criteria >= 3) {
+                results.className = 'results eligible';
+                icon.textContent = '✅';
+                title.textContent = 'Strong Appeal Potential';
+                text.textContent = `Your case closely mirrors Mukherji v. Miller. You met ${criteria} criteria but were denied at the "final merits" stage — exactly what the court ruled was unlawful.`;
+                steps.innerHTML = `
+                    <h4>Recommended Next Steps</h4>
+                    <ul>
+                        <li>Consult an immigration attorney familiar with this ruling</li>
+                        <li>Gather your original denial notice and evidence</li>
+                        <li>Consider filing a motion to reopen or federal litigation</li>
+                        <li>Act soon — timing may matter for re-adjudication</li>
+                    </ul>
+                `;
+            }
+            // Moderate case: Denied for "sustained acclaim" or met 3+ criteria
+            else if (year !== 'before' && parseInt(year) >= 2010 && (reason === 'sustained-acclaim' || criteria >= 3)) {
+                results.className = 'results maybe';
+                icon.textContent = '🤔';
+                title.textContent = 'Possible Appeal Opportunity';
+                text.textContent = `Your denial may be challengeable under the Mukherji ruling, but your case has some differences. You met ${criteria} criteria and were denied for "${reason.replace(/-/g, ' ')}".`;
+                steps.innerHTML = `
+                    <h4>Recommended Next Steps</h4>
+                    <ul>
+                        <li>Have an attorney review your specific denial letter</li>
+                        <li>Determine if denial relied on the two-step framework</li>
+                        <li>Consider re-filing with stronger evidence presentation</li>
+                        <li>Evaluate federal litigation vs. motion to reopen</li>
+                    </ul>
+                `;
+            }
+            // Weak case
+            else {
+                results.className = 'results unlikely';
+                icon.textContent = '⚠️';
+                title.textContent = 'Limited Appeal Potential';
+                text.textContent = year === 'before' 
+                    ? 'Denials before 2010 predate the two-step framework challenged in Mukherji. The ruling may not directly apply.'
+                    : `With ${criteria} criteria confirmed and denial reason "${reason.replace(/-/g, ' ')}", the Mukherji ruling may not directly help your case.`;
+                steps.innerHTML = `
+                    <h4>Alternative Paths Forward</h4>
+                    <ul>
+                        <li>Re-file with additional evidence for more criteria</li>
+                        <li>Consider EB-2 NIW as an alternative pathway</li>
+                        <li>Build your profile over the next 6-12 months</li>
+                        <li>Get a case evaluation from a qualified attorney</li>
+                    </ul>
+                `;
+            }
+            
+            results.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function captureEmail() {
+            const email = document.getElementById('email').value;
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid email');
+                return;
+            }
+            
+            // In production, this would submit to your email service
+            alert('Thanks! Check your inbox for the EB-1A Appeal Strategy Guide.');
+        }
+    </script>
+</body>
+</html>
